@@ -1,15 +1,16 @@
 import telebot
 import json
-import setproctitle
 import random
 import signal
 from pathlib import Path
 from strings import strings #for all the text that i would edit often enough 
 import re
 
+#thats where i basically store all my bots files :P
+project_path = "/sdcard/.Python/bot/tmidsbot"
+
 bot = telebot.TeleBot("8570892026:AAEWWmIjC8jPueI0QKQSUZnjUTA0bCO2Ajg")
 
-project_path = "/sdcard/.Python/bot"
 
 if Path("data.json").is_file():
    with open(f"{project_path}/data.json", "r") as f:
@@ -18,22 +19,20 @@ else:
       data = {}
       data["chats"] = []
 
-setproctitle.setproctitle("tmidsbot")
+def sendEveryChat(message):
+   for i in range(0, len(data["chats"])):
+        chat_id = chat_ids[i]
+        bot.send_message(chat_id, message)
+        exit()
+
+def updateWarning(signum, frame):
+   sendEveryChat("У бота появилось обновление! Бот временно отключается, ожидайте включения")
 
 def shortcutKillWarning(signum, frame):
-    for i in range(0, len(data["chats"])):
-        chat_id = chat_ids[i]
-        bot.send_message(chat_id, "Автор бота в срочно отключил его вручную в терминале! Ожидайте включения")
-        exit()
+   sendEveryChat("Автор бота в срочно отключил его вручную в терминале! Ожидайте включения")
 
-def terminalKillWarning(signum, frame):
-    for i in range(0, len(data["chats"])):
-        chat_id = chat_ids[i]
-        bot.send_message(chat_id, "Бот был отключен по неопредленным причинам! Ожидайте включения")
-        exit()
-
+signal.signal(signal.SIGUSR1, updateWarning)
 signal.signal(signal.SIGINT, shortcutKillWarning)
-signal.signal(signal.SIGTERM, terminalKillWarning)
 
 @bot.message_handler(commands=["start"])
 def start(message):
