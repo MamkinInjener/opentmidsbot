@@ -11,13 +11,13 @@ project_path = "/sdcard/.Python/bot/tmidsbot"
 
 bot = telebot.TeleBot("8570892026:AAEWWmIjC8jPueI0QKQSUZnjUTA0bCO2Ajg")
 
-
 if Path("data.json").is_file():
    with open(f"{project_path}/data.json", "r") as f:
          data = json.load(f)
 else:
       data = {}
       data["chats"] = []
+
 
 def sendEveryChat(message):
    for i in range(0, len(data["chats"])):
@@ -31,17 +31,22 @@ def exitWarning(signum, frames):
 
 signal.signal(signal.SIGINT, exitWarning)
 
+
 @bot.message_handler(commands=["start"])
 def start(message):
     bot.reply_to(message, "Стартуем нахуй")
+
 
 @bot.message_handler(commands=["credits"])
 def tagAuthor(message):
     bot.reply_to(message, strings.credits)
 
+
 @bot.message_handler(commands=["help"])
 def help(message):
-    bot.reply_to(message, strings.help)
+      bot.reply_to(message, strings.help)
+
+
 @bot.message_handler(func=lambda message: message.text.lower().splitlines()[0]=="пинг")
 def ping(message):
    random_message = random.randint(0, len(strings.ping.responses)-1)
@@ -61,7 +66,34 @@ def ping(message):
       elif response.suffix==".jpeg" or response.suffix==".jpg" or response.suffix==".png":
          bot.send_photo(message.chat.id, media, reply_to_message_id=message.message_id)
       else:
-         bot.reply_to(message, "Слушай, тмидс, я тут наткнулся на неподдерживаемый файл, пофикси это, пж")
+         bot.reply_to(message, "Слушай, Тмидс, я тут наткнулся на неподдерживаемый файл, пофикси это, пж")
+
+
+@bot.message_handler(func=lambda message: message.text.lower().split()[0]=="докс")
+def dox(message):
+   if message.reply_to_message:
+      user_id = message.reply_to_message.from_user.id
+      user = bot.get_chat(user_id)
+      final_message = []
+      username = user.username
+      first_name = user.first_name
+      second_name = user.second_name
+      bio = user.bio.split()
+      friends = [bio[i] for i in range(0, len(bio)) if bio[i][0]=="@"]
+      #cant really think of a better way...
+      if not username is None or username[!="None":
+         final_message.append(f"Юз: {username}\n")
+      if not first_name is None or first_name!="None":
+         final_message.append(f"Имя: {first_name}\n")
+      if not second_name is None or second_name!="None":
+         final_message.append(f"Фамилия: {second_name}\n")
+      if len(friends)!=0:
+         final_message.append("Друзья:\n")
+         for i in range(0, len(friends)):
+            final_message.append(f"{friends[i]},\n")
+      final_message = "".join(final_message)
+      bot.reply_to(message, final_message)
+
 
 @bot.message_handler(func=lambda message: message.text.lower().split()[0]=="всех")
 def roleplayAll(message):
@@ -90,10 +122,12 @@ def roleplayAll(message):
    else:
       bot.reply_to(message, final_message)
 
+
 @bot.message_handler(func=lambda message:message==True)
 def storeChats(message):
    if message.chat.id not in data["chats"]:
       data["chats"].append(message.chat.id)
+
 
 @bot.message_handler(func=lambda message:message.reply_to_message and message.reply_to_message.from_user.id==bot.get_me().id)
 def anwser(message):
@@ -112,6 +146,7 @@ def anwser(message):
    anwser_array = strings.profanity.anwsers[anwser_key]
    anwser = anwser_array[random.randint(0, len(anwser_array)-1)]
    bot.reply_to(message, anwser)
+
 
 if __name__=="__main__":
     print("Бот запущен!")
