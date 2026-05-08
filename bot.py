@@ -47,7 +47,7 @@ def help(message):
     bot.reply_to(message, strings.help)
 @bot.message_handler(func=lambda message: message.text.lower().splitlines()[0]=="пинг")
 def ping(message):
-   random_message = random.randint(0, len(strings.ping.responses))
+   random_message = random.randint(0, len(strings.ping.responses)-1)
    response = strings.ping.responses[random_message]
    if not response[0]=="/":
       bot.reply_to(message, response)
