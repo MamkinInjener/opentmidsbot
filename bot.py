@@ -49,11 +49,11 @@ def help(message):
 def ping(message):
    random_message = random.randint(0, len(strings.ping.responses)-1)
    response = strings.ping.responses[random_message]
-   if not response[0]=="/":
+   if response[0]!="/":
       bot.reply_to(message, response)
       return
    else:
-      response = Path(f"{project_path}/media{response}")
+      response = Path(f"{project_path}/media/ping{response}")
    if not response.is_file():
       return
    with open(response, "rb") as media:
