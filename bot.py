@@ -77,7 +77,7 @@ def dox(message):
       final_message = []
       username = user.username
       first_name = user.first_name
-      last_name = user.second_name
+      last_name = user.last_name
       bio = user.bio.split()
       friends = [bio[i] for i in range(0, len(bio)) if bio[i][0]=="@"]
       #cant really think of a better way...
