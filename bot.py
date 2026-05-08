@@ -36,7 +36,7 @@ signal.signal(signal.SIGINT, shortcutKillWarning)
 
 @bot.message_handler(commands=["start"])
 def start(message):
-    bot.send_message(message.chat, "Стартуем нахуй")
+    bot.reply_to(message, "Стартуем нахуй")
 
 @bot.message_handler(commands=["credits"])
 def tagAuthor(message):
@@ -47,8 +47,24 @@ def help(message):
     bot.reply_to(message, strings.help)
 @bot.message_handler(func=lambda message: message.text.lower().splitlines()[0]=="пинг")
 def ping(message):
-  random_message = random.randint(0, len(strings.ping.responses))
-  bot.reply_to(message, strings.ping.responses[random_message])
+   random_message = random.randint(0, len(strings.ping.responses))
+   response = strings.ping.responses[random_message]
+   if not response[1]=="/":
+      bot.reply_to(message, response)
+      return
+   else:
+      response = Path(f"{project}/media{respose}")
+   if not response.is_file():
+      return
+   with open(response, "rb") as media:
+   if response.suffix==".gif":
+         bot.send_animation(message.chat.id, media, reply_to_message_id=message.message_id)
+   elif response.suffix==".mp4" or response.suffix==".mov":
+      bot.send_video(message.chat.id, media, reply_to_message_id=message.message_id)
+   elif response.suffix==".jpeg" or response.suffix==".jpg" or response.suffix==".png":
+      bot.send_photo(message.chat.id, media, reply_to_message_id=message.message_id)
+   else:
+      bot.reply_to(message, "Слушай, тмидс, я тут наткнулся на неподдерживаемый файл, пофикси это, пж")
 
 @bot.message_handler(func=lambda message: message.text.lower().split()[0]=="всех")
 def roleplayAll(message):

@@ -22,7 +22,7 @@ class strings:
          }
       }
    class ping:
-      responses = ["Понг", "Привет!", "Кчау", '"Программирование это не сложно, я же спрограммировал этого бота за одну неделю? Я же перепрограммировал фнаф на питон за пару месяцев?"\n ~ @tmids2', "Флаттершай милашка", '"Раньше я отрицал что мне нравятся парни"\n ~ @tmids2', "Рикардо, не грусти!", "FemboyLover, не грусти!", "Devear, не грусти!", "Sharky, не грусти!", "Puppet, не грусти!", "Floksi, не грусти!", "Даня, не грусти!", "Kevin, не грусти!", "Lolkilolo, не грусти!", "Макарена, не грусти!", "Если мне нагрубить то я отвечу тем же", "Hello everybody, my name is welcome.", "67"]
+      responses = ["Понг", "Привет!", "Кчау", '"Программирование это не сложно, я же спрограммировал этого бота за одну неделю? Я же перепрограммировал фнаф на питон за пару месяцев?"\n ~ @tmids2', "Флаттершай милашка", '"Раньше я отрицал что мне нравятся парни"\n ~ @tmids2', "Рикардо, не грусти!", "FemboyLover, не грусти!", "Devear, не грусти!", "Sharky, не грусти!", "Puppet, не грусти!", "Floksi, не грусти!", "Даня, не грусти!", "Kevin, не грусти!", "Lolkilolo, не грусти!", "Макарена, не грусти!", "Если мне нагрубить то я отвечу тем же", "Hello everybody, my name is welcome.", "67", "/flightreacts.gif", "/billy.gif", "/shitfart.png", "/birdvoice.mp4"]
    class profanity:
       #using the bruteforce-ey method of comparing the message with already written strings to detect slurs
       swears = [
