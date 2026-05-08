@@ -53,7 +53,7 @@ def ping(message):
       bot.reply_to(message, response)
       return
    else:
-      response = Path(f"{project_path}/media{respose}")
+      response = Path(f"{project_path}/media{response}")
    if not response.is_file():
       return
    with open(response, "rb") as media:
