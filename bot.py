@@ -49,7 +49,7 @@ def help(message):
 def ping(message):
    random_message = random.randint(0, len(strings.ping.responses))
    response = strings.ping.responses[random_message]
-   if not response[1]=="/":
+   if not response[0]=="/":
       bot.reply_to(message, response)
       return
    else:
