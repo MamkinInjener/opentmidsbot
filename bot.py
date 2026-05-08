@@ -81,7 +81,7 @@ def dox(message):
       bio = user.bio.split()
       friends = [bio[i] for i in range(0, len(bio)) if bio[i][0]=="@"]
       #cant really think of a better way...
-      if not username is None or username[!="None":
+      if not username is None or username!="None":
          final_message.append(f"Юз: {username}\n")
       if not first_name is None or first_name!="None":
          final_message.append(f"Имя: {first_name}\n")
