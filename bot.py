@@ -23,7 +23,6 @@ def sendEveryChat(message):
    for i in range(0, len(data["chats"])):
         chat_id = chat_ids[i]
         bot.send_message(chat_id, message)
-        exit()
 
 def exitWarning(signum, frames):
    with open(Path(f"{project_path}/exitcode.txt"), "r") as code:
