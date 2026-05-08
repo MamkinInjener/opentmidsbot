@@ -25,14 +25,11 @@ def sendEveryChat(message):
         bot.send_message(chat_id, message)
         exit()
 
-def updateWarning(signum, frame):
-   sendEveryChat("У бота появилось обновление! Бот временно отключается, ожидайте включения")
+def exitWarning(signum, frames):
+   with open(Path(f"{project_path}/exitcode.txt"), "r") as code:
+      sendEveryChat(strings.exited[int(code.readline())])
 
-def shortcutKillWarning(signum, frame):
-   sendEveryChat("Автор бота в срочно отключил его вручную в терминале! Ожидайте включения")
-
-signal.signal(signal.SIGUSR1, updateWarning)
-signal.signal(signal.SIGINT, shortcutKillWarning)
+signal.signal(signal.SIGINT, exitWarning)
 
 @bot.message_handler(commands=["start"])
 def start(message):
@@ -119,9 +116,7 @@ def anwser(message):
 if __name__=="__main__":
     print("Бот запущен!")
     chat_ids = data["chats"]
-    for i in range(0, len(data["chats"])):
-        chat_id = chat_ids[i]
-        bot.send_message(chat_id, "Бот запущен!")
+    sendEveryChat("Бот запущен!")
     bot.infinity_polling()
     with open(f"{project_path}/data.json", "w") as f:
         json.dump(data, f, indent=3)
