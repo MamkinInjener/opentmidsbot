@@ -27,6 +27,7 @@ def sendEveryChat(message):
 def exitWarning(signum, frames):
    with open(Path(f"{project_path}/exitcode.txt"), "r") as code:
       sendEveryChat(strings.exited[int(code.readline())])
+   exit()
 
 signal.signal(signal.SIGINT, exitWarning)
 
