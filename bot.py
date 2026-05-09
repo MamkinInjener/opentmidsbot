@@ -111,30 +111,29 @@ def ping(message):
 @bot.message_handler(func=lambda message: message.text.lower().split()[0]=="докс")
 def dox(message):
    final_message = []
-   if len(message.text.lower().split())==1:
-      profile = getProfile(message.from_user.id)
-   elif message.reply_to_message:
-      profile = getProfile(message.reply_to_message.from_user.id)
-   elif message.text.split()[1][0]=="@":
-      bot.reply_to(message,
-         "Функция докса по юзу еще не была сделана! Попробуйте использовать эту команду в ответ кому либо"
-         )
+   if len(message.text.split())==1 or message.text.split()[1][0]!="@":
+      if message.reply_to_message:
+         profile = getProfile(message.reply_to_message.from_user.id)
+      else:
+         profile = getProfile(message.from_user.id)
+   else:
+      bot.reply_to(message, "Функция докса по юзу еще не была сделана, но скоро все будет! Попробуйте использовать эту команду в ответ кому либо")
    if "bio" in profile:
       bio = profile["bio"]
    profile.pop("bio", None)
    friends = [bio.split()[i] for i in range(0, len(bio.split())) if bio.split()[i][0]=="@"]
    if len(friends)!=0:
       friends = f"{strings.dox["friends"]}" % ", ".join(friends)
-   profile_items = list(profile.keys())
-   for i in range(0, len(profile_items)):
-      final_message.append(strings.dox[profile_items[i]] % profile[profile_items[i]])
+   profile_keys = list(profile.keys())
+   for i in range(0, len(profile_keys)):
+      final_message.append(strings.dox[profile_keys[i]] % profile[profile_keys[i]])
    if type(friends)!=list:
       final_message.append(friends)
    if "pfp" in profile:
       bot.send_photo(
          message.chat.id,
          profile["pfp"],
-         caption=final_message,
+         caption="".join(final_message),
          reply_to_message_id=message.message_id,
          show_caption_above_media=True
          )
