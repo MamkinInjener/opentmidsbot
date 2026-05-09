@@ -29,6 +29,25 @@ def exitWarning(signum, frames):
       sendEveryChat(strings.exited[int(code.readline())])
    exit()
 
+def getProfile(user_id):
+   user = bot.get_chat(user_id)
+   username = user.username
+   first_name = user.first_name
+   last_name = user.last_name
+   bio = user.bio
+   not_none = {}
+   #cant really think of a more readable or better way than just check every single one...
+   not_none["id"] = user_id
+   if first_name is not None:
+      not_none["first_name"] = first_name
+   if last_name is not None:
+      not_none["last_name"] = last_name
+   if username is not None:
+      not_none["username"] = username
+   if bio is not None:
+      not_none["bio"] = bio
+   return not_none
+
 signal.signal(signal.SIGINT, exitWarning)
 
 
@@ -71,29 +90,21 @@ def ping(message):
 
 @bot.message_handler(func=lambda message: message.text.lower().split()[0]=="докс")
 def dox(message):
+   final_message = []
    if message.reply_to_message:
-      user_id = message.reply_to_message.from_user.id
-      user = bot.get_chat(user_id)
-      final_message = []
-      username = user.username
-      first_name = user.first_name
-      last_name = user.last_name
-      bio = user.bio.split()
-      friends = [bio[i] for i in range(0, len(bio)) if bio[i][0]=="@"]
-      #cant really think of a better way...
-      if not username is None or username!="None":
-         final_message.append(f"Юз: {username}\n")
-      if not first_name is None or first_name!="None":
-         final_message.append(f"Имя: {first_name}\n")
-      if not last_name is None or last_name!="None":
-         final_message.append(f"Фамилия: {last_name}\n")
-      if len(friends)!=0:
-         final_message.append("Друзья:\n")
-         for i in range(0, len(friends)):
-            final_message.append(f"{friends[i]},\n")
-      final_message = "".join(final_message)
-      bot.reply_to(message, final_message)
-
+      profile = getProfile(message.reply_to_message.from_user.id)
+   elif message.text.split()[1][0]=="@":
+      bot.reply_to(message, "Функция докса по юзу еще не была сделана! Попробуйте использовать эту команду в ответ кому либо")
+   elif len(message.text.split())==1:
+      profile = getProfile(message.from_user.id)
+   bio = profile["bio"]
+   profile.pop("bio", None)
+   friends = [bio.split()[i] for i in range(0, len(bio.split())) if bio.split()[i][0]=="@"]
+   friends = f"{strings.dox["friends"]}" % ", ".join(friends)
+   for i in range(0, len(list(profile.keys()))):
+      final_message.append(strings.dox[profile.keys()[i]] % profile[profile.keys()[i]])
+   final_message.append(friends)
+   bot.reply_to(message, "".join(final_message))
 
 @bot.message_handler(func=lambda message: message.text.lower().split()[0]=="всех")
 def roleplayAll(message):
