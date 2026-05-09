@@ -16,8 +16,11 @@ if Path("data.json").is_file():
    with open(f"{project_path}/data.json", "r") as f:
       data = json.load(f)
 else:
-   data = {}
-   data["chats"] = []
+   data = {
+      "chats": [],
+      "users": [],
+      "usernames": {}
+      }
 
 
 def sendEveryChat(message):
@@ -179,6 +182,7 @@ def debug(message):
    else:
       final_message.append(strings.debug["updatetime"] % data["updatetime"])
    bot.reply_to(message, "\n".join(final_message))
+   data["hi"] = 1488
 
 
 @bot.message_handler(func=lambda message:message==True)
