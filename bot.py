@@ -115,8 +115,14 @@ def dox(message):
       final_message.append(strings.dox[profile_items[i]] % profile[profile_items[i]])
    if type(friends)!=list:
       final_message.append(friends)
-   if profile["pfp"] is not None:
-      bot.send_sticker()
+   if "pfp" in profile:
+      bot.send_photo(
+         message.chat.id,
+         profile["pfp"],
+         caption=f"{final_message}Фото:",
+         reply_to_message_id=message.message_id,
+         show_caption_above_media=True
+         )
    else:
       bot.reply_to(message, "".join(final_message))
 
@@ -143,7 +149,12 @@ def roleplayAll(message):
    path_to_gif = f"{project_path}/media/roleplay/action_{act}.mp4"
    if Path(path_to_gif).is_file():
       with open(path_to_gif, "rb") as gif:
-         bot.send_animation(message.chat.id, gif, caption=final_message, reply_to_message_id=message.message_id)
+         bot.send_animation(
+            message.chat.id,
+            gif,
+            caption=final_message,
+            reply_to_message_id=message.message_id
+            )
    else:
       bot.reply_to(message, final_message)
 
