@@ -101,8 +101,9 @@ def dox(message):
    profile.pop("bio", None)
    friends = [bio.split()[i] for i in range(0, len(bio.split())) if bio.split()[i][0]=="@"]
    friends = f"{strings.dox["friends"]}" % ", ".join(friends)
-   for i in range(0, len(list(profile.keys()))):
-      final_message.append(strings.dox[profile.keys()[i]] % profile[profile.keys()[i]])
+   profile_items = list(profile.keys())
+   for i in range(0, len(profile_items)):
+      final_message.append(strings.dox[profile_items[i]] % profile[profile_items[i]])
    final_message.append(friends)
    bot.reply_to(message, "".join(final_message))
 
