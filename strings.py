@@ -65,10 +65,10 @@ class strings:
          "nou": ["Сам такой", "Сам", "Нет, ты"]
          }
    dox: {
-      "id": "Айди: %s\n"
-      "first_name": "Имя: %s\n"
-      "last_name": "Фамилия: %s\n"
-      "username": "Юз: %s\n"
-      "bio": "Описание: %s\n"
+      "id": "Айди: %s\n",
+      "first_name": "Имя: %s\n",
+      "last_name": "Фамилия: %s\n",
+      "username": "Юз: %s\n",
+      "bio": "Описание: %s\n",
       "friends": "Друзья: %s\n"
    }
