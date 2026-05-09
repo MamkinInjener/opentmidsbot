@@ -72,4 +72,5 @@ class strings:
       "username": "Юз: @%s\n",
       "bio": "Описание: %s\n",
       "friends": "Друзья: %s\n"
+      "pfp": "Фото:"
    }

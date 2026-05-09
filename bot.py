@@ -134,7 +134,7 @@ def dox(message):
       bot.send_photo(
          message.chat.id,
          profile["pfp"],
-         caption=f"{final_message}Фото:",
+         caption=final_message,
          reply_to_message_id=message.message_id,
          show_caption_above_media=True
          )
