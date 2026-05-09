@@ -1,5 +1,6 @@
 import telebot
 import json
+from datetime import datetime
 import random
 import signal
 from pathlib import Path
@@ -27,6 +28,10 @@ def sendEveryChat(message):
 def exitWarning(signum, frames):
    with open(Path(f"{project_path}/exitcode.txt"), "r") as code:
       sendEveryChat(strings.exited[int(code.readline())])
+      if code.readline()=="2":
+         data["updatetime"] = datetime.now()
+   with open(f"{project_path}/data.json", "w") as f:
+      json.dump(data, f, indent=3)
    exit()
 
 def getProfile(user_id):
@@ -68,6 +73,14 @@ def tagAuthor(message):
     bot.reply_to(message, strings.credits)
 
 
+@bot.message_handler(commands=["updatetime"])
+def lastUpdate(message):
+   if not "updatetime" in data:
+      return
+   else:
+      bot.reply_to(message, f"{data["updatetime"]}\n")
+
+
 @bot.message_handler(commands=["help"])
 def help(message):
       bot.reply_to(message, strings.help)
@@ -98,12 +111,14 @@ def ping(message):
 @bot.message_handler(func=lambda message: message.text.lower().split()[0]=="докс")
 def dox(message):
    final_message = []
-   if message.reply_to_message:
+   if len(message.text.lower().split())==1:
+      profile = getProfile(message.from_user.id)
+   elif message.reply_to_message:
       profile = getProfile(message.reply_to_message.from_user.id)
    elif message.text.split()[1][0]=="@":
-      bot.reply_to(message, "Функция докса по юзу еще не была сделана! Попробуйте использовать эту команду в ответ кому либо")
-   elif len(message.text.split())==1:
-      profile = getProfile(message.from_user.id)
+      bot.reply_to(message,
+         "Функция докса по юзу еще не была сделана! Попробуйте использовать эту команду в ответ кому либо"
+         )
    if "bio" in profile:
       bio = profile["bio"]
    profile.pop("bio", None)
@@ -189,5 +204,3 @@ if __name__=="__main__":
     chat_ids = data["chats"]
     sendEveryChat("Бот запущен!")
     bot.infinity_polling()
-    with open(f"{project_path}/data.json", "w") as f:
-        json.dump(data, f, indent=3)
