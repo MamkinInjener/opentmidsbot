@@ -40,7 +40,7 @@ def getProfile(user_id):
    first_name = user.first_name
    last_name = user.last_name
    bio = user.bio
-   photos = bot.get_user_profile_photos(message.from_user.id, limit=1)
+   photos = bot.get_user_profile_photos(user_id, limit=1)
    pfp = None
    if photos.total_count > 0:
       pfp = bot.download_file(bot.get_file(photos.photos[0][-1].file_id).file_path)
