@@ -97,7 +97,8 @@ def dox(message):
       bot.reply_to(message, "Функция докса по юзу еще не была сделана! Попробуйте использовать эту команду в ответ кому либо")
    elif len(message.text.split())==1:
       profile = getProfile(message.from_user.id)
-   bio = profile["bio"]
+   if profile["bio"]:
+      bio = profile["bio"]
    profile.pop("bio", None)
    friends = [bio.split()[i] for i in range(0, len(bio.split())) if bio.split()[i][0]=="@"]
    if len(friends)!=0:
