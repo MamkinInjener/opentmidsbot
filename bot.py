@@ -35,6 +35,11 @@ def getProfile(user_id):
    first_name = user.first_name
    last_name = user.last_name
    bio = user.bio
+   photos = bot.get_user_profile_photos(message.from_user.id, limit=1)
+   pfp = None
+   if photos.total_count > 0:
+      pfp = bot.download_file(bot.get_file(photos.photos[0][-1].file_id).file_path)
+   
    not_none = {}
    #cant really think of a more readable or better way than just check every single one...
    not_none["id"] = user_id
@@ -46,6 +51,8 @@ def getProfile(user_id):
       not_none["username"] = username
    if bio is not None:
       not_none["bio"] = bio
+   if pfp is not None:
+      not_none["pfp"] = pfp
    return not_none
 
 signal.signal(signal.SIGINT, exitWarning)
@@ -97,7 +104,7 @@ def dox(message):
       bot.reply_to(message, "Функция докса по юзу еще не была сделана! Попробуйте использовать эту команду в ответ кому либо")
    elif len(message.text.split())==1:
       profile = getProfile(message.from_user.id)
-   if profile["bio"]:
+   if "bio" in profile:
       bio = profile["bio"]
    profile.pop("bio", None)
    friends = [bio.split()[i] for i in range(0, len(bio.split())) if bio.split()[i][0]=="@"]
@@ -108,7 +115,10 @@ def dox(message):
       final_message.append(strings.dox[profile_items[i]] % profile[profile_items[i]])
    if type(friends)!=list:
       final_message.append(friends)
-   bot.reply_to(message, "".join(final_message))
+   if profile["pfp"] is not None:
+      bot.send_sticker()
+   else:
+      bot.reply_to(message, "".join(final_message))
 
 @bot.message_handler(func=lambda message: message.text.lower().split()[0]=="всех")
 def roleplayAll(message):
