@@ -4,7 +4,7 @@ from datetime import datetime
 import random
 import signal
 from pathlib import Path
-from strings import strings #for all the text that i would edit often enough 
+from strings import strings #to keep just code in this file and text in a seperate one. when i decided to have a separate file for strings i didnt really understanded why i would do this tbh 
 import re
 
 #thats where i basically store all my bots files :P
@@ -14,10 +14,10 @@ bot = telebot.TeleBot("8570892026:AAEWWmIjC8jPueI0QKQSUZnjUTA0bCO2Ajg")
 
 if Path("data.json").is_file():
    with open(f"{project_path}/data.json", "r") as f:
-         data = json.load(f)
+      data = json.load(f)
 else:
-      data = {}
-      data["chats"] = []
+   data = {}
+   data["chats"] = []
 
 
 def sendEveryChat(message):
@@ -32,6 +32,7 @@ def exitWarning(signum, frames):
          data["updatetime"] = datetime.now()
    with open(f"{project_path}/data.json", "w") as f:
       json.dump(data, f, indent=3)
+      print(data)
    exit()
 
 def getProfile(user_id):
@@ -71,14 +72,6 @@ def start(message):
 @bot.message_handler(commands=["credits"])
 def tagAuthor(message):
     bot.reply_to(message, strings.credits)
-
-
-@bot.message_handler(commands=["updatetime"])
-def lastUpdate(message):
-   if not "updatetime" in data:
-      return
-   else:
-      bot.reply_to(message, f"{data["updatetime"]}\n")
 
 
 @bot.message_handler(commands=["help"])
@@ -144,6 +137,7 @@ def dox(message):
    else:
       bot.reply_to(message, "".join(final_message))
 
+
 @bot.message_handler(func=lambda message: message.text.lower().split()[0]=="всех")
 def roleplayAll(message):
    username = bot.get_chat(message.from_user.id).username
@@ -177,10 +171,31 @@ def roleplayAll(message):
       bot.reply_to(message, final_message)
 
 
+@bot.message_handler(func=lambda message:message.text=="Гей")
+def debug(message):
+   final_message = []
+   if "updatetime" not in data:
+      final_message.append(strings.debug["updatetime"] % "¯\_(ツ)_/¯")
+   else:
+      final_message.append(strings.debug["updatetime"] % data["updatetime"])
+   bot.reply_to(message, "\n".join(final_message))
+
+
 @bot.message_handler(func=lambda message:message==True)
 def storeChats(message):
+   if "chats" not in data:
+      data["chats"] = []
+   if "users" not in data:
+      data["users"] = []
+   if "usernames" not in data: #because people give the bot an username of a profile and not an id 
+      data["usernames"] = {}
+      
    if message.chat.id not in data["chats"]:
       data["chats"].append(message.chat.id)
+   if message.from_user.id not in data["users"]:
+      data["users"].append(message.from_user.id)
+   if bot.get_chat(message.from_user.id).username not in data["usernames"]: #long variables make me think that my code is slow :P is it though?
+      data["usernames"][bot.get_chat(message.from_user.id).username] = message.from_user.id
 
 
 @bot.message_handler(func=lambda message:message.reply_to_message and message.reply_to_message.from_user.id==bot.get_me().id)
@@ -195,6 +210,9 @@ def anwser(message):
       if not words_set:
          anwser_keys_array = strings.profanity.swears[phrase]["anwsers"]
          break
+      else:
+         return #so that the "anwser_keys_array not declared" errors wouldnt trash my log
+                #it worked fine before i added the early return, but now it would be cleaner for me, as the developer
    #made a lot of variables to keep code cleaner, or else i would have to write strings.profanity.anwsers 10 times if not more
    anwser_key = anwser_keys_array[random.randint(0, len(anwser_keys_array)-1)]
    anwser_array = strings.profanity.anwsers[anwser_key]

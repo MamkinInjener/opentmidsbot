@@ -1,7 +1,7 @@
 #content://com.android.externalstorage.documents/tree/primary%3A.Python%2Fbot::primary:.Python/bot/strings.pycontent://com.android.externalstorage.documents/tree/primary%3A.Python%2Fbot::primary:.Python/bot/strings.py
 #for all da command arguments and all da responses
 class strings:
-   help = "Пока что в бота почти не встроено никаких команд, со временем все будет.\n/credits - Узнать аккаунт автора и всех кто помогал\nВсех - использовать рп действия на всех в чате сразу\nПинг - используй команду и узнаешь :3\nДокс - задоксить другого участника! Не отвечайте никому и не отмечайте никого что бы сделать самодокс"
+   help = "/credits - Узнать аккаунт автора и всех кто помогал\nВсех - использовать рп действия на всех в чате сразу\nПинг - используй команду и узнаешь :3\nДокс - задоксить другого участника! Не отвечайте никому и не отмечайте никого что бы сделать самодокс"
    credits = "Программировал бота: @tmids2\nИдея и гиф для действия \"запечатать\": @Lefty_1983"
    exited = ["Бот отключается по неизвестным причинам! Возможно из за того, что автор работает над ботом. Ожидайте включения", "", "У бота появилось обновление! Бот временно отключается, ожидайте включения"]
    class roleplay:
@@ -74,3 +74,8 @@ class strings:
       "friends": "Друзья: %s\n",
       "pfp": "Фото:"
    }
+   #i dont think its right to write every string in a separate file like this, or maybe i just dont like it being so repetitive
+   #maybe i just want to come up with something clever to have small function be very reusable like i did with anwser()
+   debug = {
+      "updatetime": "Последнее обновление: %s"
+      }
