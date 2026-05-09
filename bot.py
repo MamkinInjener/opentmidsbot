@@ -122,6 +122,7 @@ def dox(message):
       bio = profile["bio"]
       profile.pop("bio", None)
       friends = [bio.split()[i] for i in range(0, len(bio.split())) if bio.split()[i][0]=="@"]
+   pfp = None
    if "pfp" in profile:
       pfp = profile["pfp"]
       profile.pop("pfp", None)
@@ -132,10 +133,10 @@ def dox(message):
       final_message.append(strings.dox[profile_keys[i]] % profile[profile_keys[i]])
    if type(friends)!=list:
       final_message.append(friends)
-   if "pfp" in profile:
+   if pfp is not None:
       bot.send_photo(
          message.chat.id,
-         profile["pfp"],
+         ,
          caption=f"{"".join(final_message)}\n{strings.dox["pfp"]}",
          reply_to_message_id=message.message_id,
          show_caption_above_media=True
