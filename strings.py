@@ -1,4 +1,5 @@
-#content://com.android.externalstorage.documents/tree/primary%3A.Python%2Fbot::primary:.Python/bot/strings.pycontent://com.android.externalstorage.documents/tree/primary%3A.Python%2Fbot::primary:.Python/bot/strings.py for all da command arguments and all da responses
+#content://com.android.externalstorage.documents/tree/primary%3A.Python%2Fbot::primary:.Python/bot/strings.pycontent://com.android.externalstorage.documents/tree/primary%3A.Python%2Fbot::primary:.Python/bot/strings.py
+#for all da command arguments and all da responses
 class strings:
    help = "Пока что в бота почти не встроено никаких команд, со временем все будет.\n/credits - Узнать аккаунт автора и всех кто помогал\nВсех - использовать рп действия на всех в чате сразу\nПинг - используй команду и узнаешь :3\nДокс - задоксить другого участника! Не отвечайте никому и не отмечайте никого что бы сделать самодокс"
    credits = "Программировал бота: @tmids2\nИдея и гиф для действия \"запечатать\": @Lefty_1983"
@@ -64,7 +65,7 @@ class strings:
          "light": ["Сам", "Иди в жопу", "Заткнись", "Я тебе щас дам", "Я тебе вдам щас", "Отстань, дурак", "Дебил", "Ты дебил", "Дурак"],
          "nou": ["Сам такой", "Сам", "Нет, ты"]
          }
-   dox: {
+   dox = {
       "id": "Айди: %s\n",
       "first_name": "Имя: %s\n",
       "last_name": "Фамилия: %s\n",
