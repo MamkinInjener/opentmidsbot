@@ -120,8 +120,8 @@ def dox(message):
       bot.reply_to(message, "Функция докса по юзу еще не была сделана, но скоро все будет! Попробуйте использовать эту команду в ответ кому либо")
    if "bio" in profile:
       bio = profile["bio"]
-   profile.pop("bio", None)
-   friends = [bio.split()[i] for i in range(0, len(bio.split())) if bio.split()[i][0]=="@"]
+      profile.pop("bio", None)
+      friends = [bio.split()[i] for i in range(0, len(bio.split())) if bio.split()[i][0]=="@"]
    if len(friends)!=0:
       friends = f"{strings.dox["friends"]}" % ", ".join(friends)
    profile_keys = list(profile.keys())
