@@ -183,6 +183,7 @@ def debug(message):
       final_message.append(strings.debug["updatetime"] % data["updatetime"])
    bot.reply_to(message, "\n".join(final_message))
    data["hi"] = 1488
+   print(data)
 
 
 @bot.message_handler(func=lambda message:message==True)
@@ -191,15 +192,17 @@ def storeChats(message):
       data["chats"] = []
    if "users" not in data:
       data["users"] = []
-   if "usernames" not in data: #because people give the bot an username of a profile and not an id 
+   if "usernames" not in data:
       data["usernames"] = {}
-      
+   
+   user_id = message.from_user.id
+   username = bot.get_chat(message.from_user.id).username
    if message.chat.id not in data["chats"]:
       data["chats"].append(message.chat.id)
    if message.from_user.id not in data["users"]:
       data["users"].append(message.from_user.id)
-   if bot.get_chat(message.from_user.id).username not in data["usernames"]: #long variables make me think that my code is slow :P is it though?
-      data["usernames"][bot.get_chat(message.from_user.id).username] = message.from_user.id
+   if bot.get_chat(message.from_user.id).username not in data["usernames"]: #long variables make me think that my code is slow :P even without big names, is it that fast though?
+      data["usernames"][username] = message.from_user.id
 
 
 @bot.message_handler(func=lambda message:message.reply_to_message and message.reply_to_message.from_user.id==bot.get_me().id)
