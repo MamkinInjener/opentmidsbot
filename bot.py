@@ -19,7 +19,8 @@ else:
    data = {
       "chats": [],
       "users": [],
-      "usernames": {}
+      "usernames": {},
+      "updatetime": None
       }
 
 
@@ -182,8 +183,8 @@ def debug(message):
    else:
       final_message.append(strings.debug["updatetime"] % data["updatetime"])
    bot.reply_to(message, "\n".join(final_message))
-   data["hi"] = 1488
    print(data)
+   data["hi"] = 1488
 
 
 @bot.message_handler(func=lambda message:message==True)
