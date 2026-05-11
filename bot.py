@@ -114,7 +114,10 @@ def dox(message):
       else:
          profile = getProfile(message.from_user.id)
    else:
-      bot.reply_to(message, "Функция докса по юзу еще не была сделана, но скоро все будет! Попробуйте использовать эту команду в ответ кому либо")
+      username = message.text.split()[1][1:]
+      if username in data["usernames"]:
+         profile = getProfile(data["usernames"][username])
+      #bot.reply_to(message, "Функция докса по юзу еще не была сделана, но скоро все будет! Попробуйте использовать эту команду в ответ кому либо")
    if "bio" in profile:
       bio = profile["bio"]
       profile.pop("bio", None)
@@ -132,7 +135,7 @@ def dox(message):
       final_message.append(friends)
    if pfp is not None:
       bot.send_photo(
-         message.chat.id,
+         message.chat.id
          pfp,
          caption=f"{"".join(final_message)}{strings.dox["pfp"]}",
          reply_to_message_id=message.message_id,
@@ -175,7 +178,7 @@ def roleplayAll(message):
       bot.reply_to(message, final_message)
 
 
-@bot.message_handler(func=lambda message:message.text=="Гей")
+@bot.message_handler(func=lambda message:message.text=="Гей" and message.from_user.id)
 def debug(message):
    final_message = []
    if "updatetime" not in data:
@@ -191,13 +194,13 @@ def debug(message):
 def storeChats(message):
    user_id = message.from_user.id
    username = bot.get_chat(message.from_user.id).username
-   print(user_id)
    if message.chat.id not in data["chats"]:
       data["chats"].append(message.chat.id)
    if message.from_user.id not in data["users"]:
       data["users"].append(message.from_user.id)
-   if bot.get_chat(message.from_user.id).username not in data["usernames"]: #long variables make me think that my code is slow :P even without big names, is it that fast though?
+   if username not in data["usernames"] and username is not None:
       data["usernames"][username] = message.from_user.id
+   data["usernames"].pop(None, None)
 
 
 @bot.message_handler(func=lambda message:message.reply_to_message and message.reply_to_message.from_user.id==bot.get_me().id)
