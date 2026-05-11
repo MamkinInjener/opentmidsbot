@@ -135,7 +135,7 @@ def dox(message):
       final_message.append(friends)
    if pfp is not None:
       bot.send_photo(
-         message.chat.id
+         message.chat.id,
          pfp,
          caption=f"{"".join(final_message)}{strings.dox["pfp"]}",
          reply_to_message_id=message.message_id,
