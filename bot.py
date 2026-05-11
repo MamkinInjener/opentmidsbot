@@ -187,7 +187,7 @@ def debug(message):
    data["hi"] = 1488
 
 
-@bot.message_handler(func=lambda message:message==True)
+@bot.message_handler(func=lambda message: True)
 def storeChats(message):
    user_id = message.from_user.id
    username = bot.get_chat(message.from_user.id).username
