@@ -32,7 +32,7 @@ def sendEveryChat(message):
 def exitWarning(signum, frames):
    with open(Path(f"{project_path}/exitcode.txt"), "r") as code:
       sendEveryChat(strings.exited[int(code.readline())])
-      if code.readline()=="2":
+      if int(code.readline())==2:
          data["updatetime"] = datetime.now()
    with open(f"{project_path}/data.json", "w") as f:
       json.dump(data, f, indent=3)
@@ -184,7 +184,7 @@ def debug(message):
       final_message.append(strings.debug["updatetime"] % data["updatetime"])
    bot.reply_to(message, "\n".join(final_message))
    print(data)
-   data["hi"] = 1488
+   data.pop("hi", None)
 
 
 @bot.message_handler(func=lambda message: True)
