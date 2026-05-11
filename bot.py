@@ -191,6 +191,7 @@ def debug(message):
 def storeChats(message):
    user_id = message.from_user.id
    username = bot.get_chat(message.from_user.id).username
+   print(user_id)
    if message.chat.id not in data["chats"]:
       data["chats"].append(message.chat.id)
    if message.from_user.id not in data["users"]:
