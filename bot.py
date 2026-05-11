@@ -189,13 +189,6 @@ def debug(message):
 
 @bot.message_handler(func=lambda message:message==True)
 def storeChats(message):
-   if "chats" not in data:
-      data["chats"] = []
-   if "users" not in data:
-      data["users"] = []
-   if "usernames" not in data:
-      data["usernames"] = {}
-   
    user_id = message.from_user.id
    username = bot.get_chat(message.from_user.id).username
    if message.chat.id not in data["chats"]:
