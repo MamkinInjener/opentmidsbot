@@ -27,7 +27,7 @@ else:
       "chats": {},
       "users": [],
       "usernames": {},
-      "updatetime": None
+      "updatetime": 0
       }
 
 
