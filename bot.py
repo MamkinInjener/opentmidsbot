@@ -100,6 +100,7 @@ def settings(message):
    if "thatonegif" not in data["chats"][chat_id]:
       data["chats"][chat_id]["thatonegif"] = True
    data["chats"][chat_id]["thatonegif"] = not data["chats"][chat_id]["thatonegif"]
+   bot.reply_to(message, "Гифка была переключена!")
 
 
 @bot.message_handler(func=lambda message: message.text.lower().splitlines()[0]=="пинг")
