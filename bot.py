@@ -7,7 +7,7 @@ from pathlib import Path
 from strings import strings #to keep just code in this file and text in a seperate one. when i decided to have a separate file for strings i didnt really understanded why i would do this tbh 
 import re
 
-#thats where i basically store all my bots files :P
+#thats where i basically store all my bots files on my phone :P
 project_path = "/sdcard/.Python/bot/tmidsbot"
 
 bot = telebot.TeleBot("8570892026:AAEWWmIjC8jPueI0QKQSUZnjUTA0bCO2Ajg")
@@ -17,7 +17,7 @@ if Path("data.json").is_file():
       data = json.load(f)
 else:
    data = {
-      "chats": [],
+      "chats": {},
       "users": [],
       "usernames": {},
       "updatetime": None
@@ -25,14 +25,15 @@ else:
 
 
 def sendEveryChat(message):
+   chat_ids = list(data["chats"].keys())
    for i in range(0, len(data["chats"])):
         chat_id = chat_ids[i]
         bot.send_message(chat_id, message)
 
 def exitWarning(signum, frames):
    with open(Path(f"{project_path}/exitcode.txt"), "r") as code:
-      sendEveryChat(strings.exited[int(code.readline())])
-      if int(code.readline())==2:
+      sendEveryChat(strings.exited[int(code.read())])
+      if int(code.read())==2:
          data["updatetime"] = datetime.now()
    with open(f"{project_path}/data.json", "w") as f:
       json.dump(data, f, indent=3)
@@ -81,6 +82,12 @@ def tagAuthor(message):
 @bot.message_handler(commands=["help"])
 def help(message):
       bot.reply_to(message, strings.help)
+
+
+@bot.message_handler(commands=["settings"])
+def settings(message):
+   markup = types.InlineKeyboardMarkup()
+   
 
 
 @bot.message_handler(func=lambda message: message.text.lower().splitlines()[0]=="пинг")
@@ -182,7 +189,7 @@ def roleplayAll(message):
 def debug(message):
    final_message = []
    if "updatetime" not in data:
-      final_message.append(strings.debug["updatetime"] % "¯\_(ツ)_/¯")
+      final_message.append(strings.debug["updatetime"] % "¯\\_(ツ)_/¯")
    else:
       final_message.append(strings.debug["updatetime"] % data["updatetime"])
    bot.reply_to(message, "\n".join(final_message))
@@ -193,40 +200,40 @@ def debug(message):
 @bot.message_handler(func=lambda message: True)
 def storeChats(message):
    user_id = message.from_user.id
-   username = bot.get_chat(message.from_user.id).username
-   if message.chat.id not in data["chats"]:
-      data["chats"].append(message.chat.id)
-   if message.from_user.id not in data["users"]:
-      data["users"].append(message.from_user.id)
+   chat_id = message.chat.id
+   username = bot.get_chat(user_id).username
+   if chat_id not in data["chats"]:
+      data["chats"][chat_id] = {}
+   if user_id not in data["users"]:
+      data["users"].append(user_id)
    if username not in data["usernames"] and username is not None:
-      data["usernames"][username] = message.from_user.id
+      data["usernames"][username] = user_id
    data["usernames"].pop(None, None)
 
 
 @bot.message_handler(func=lambda message:message.reply_to_message and message.reply_to_message.from_user.id==bot.get_me().id)
 def anwser(message):
-   for phrase in range(0, len(strings.profanity.swears)):
+   for phrase in range(0, len(strings.response.interactions)):
       words_set = set(message.text.lower().split())
-      if len(words_set)!=len(strings.profanity.swears[phrase]["trigger_words"]):
+      if len(words_set)!=len(strings.response.interactions[phrase]["trigger_words"]):
          continue
-      for word in range(0, len(strings.profanity.swears[phrase]["trigger_words"])):
-         words_set = words_set-strings.profanity.swears[phrase]["trigger_words"][word]
+      for word in range(0, len(strings.response.interactions[phrase]["trigger_words"])):
+         words_set = words_set-strings.response.interactions[phrase]["trigger_words"][word]
       print(words_set, phrase, word)
       if not words_set:
-         anwser_keys_array = strings.profanity.swears[phrase]["anwsers"]
+         anwser_keys_array = strings.response.interactions[phrase]["anwsers"]
          break
       else:
          return #so that the "anwser_keys_array not declared" errors wouldnt trash my log
                 #it worked fine before i added the early return, but now it would be cleaner for me, as the developer
-   #made a lot of variables to keep code cleaner, or else i would have to write strings.profanity.anwsers 10 times if not more
+   #made a lot of variables to keep code cleaner, or else i would have to write strings.response.anwsers 10 times if not more
    anwser_key = anwser_keys_array[random.randint(0, len(anwser_keys_array)-1)]
-   anwser_array = strings.profanity.anwsers[anwser_key]
+   anwser_array = strings.response.anwsers[anwser_key]
    anwser = anwser_array[random.randint(0, len(anwser_array)-1)]
    bot.reply_to(message, anwser)
 
 
 if __name__=="__main__":
     print("Бот запущен!")
-    chat_ids = data["chats"]
     sendEveryChat("Бот запущен!")
     bot.infinity_polling()
