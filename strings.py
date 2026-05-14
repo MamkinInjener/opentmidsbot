@@ -24,7 +24,7 @@ class strings:
          }
       }
    class ping:
-      responses = ["Понг", "Привет!", "Кчау", '"Программирование это не сложно, я же спрограммировал этого бота за одну неделю? Я же перепрограммировал фнаф на питон за пару месяцев?"\n ~ @tmids2', "Флаттершай милашка", "@Rikardo9696, не грусти!", "@FemBoyLoverOwO, не грусти!", "@Sharky_realalt, не грусти!", "@Lefty_1983, не грусти!", "@Floksi_uwq, не грусти!", "@Shuekwslifa, не грусти!", "@Kevin_Dont_touch_my_pizza, не грусти!", "@LOLKILOLIKIKI, не грусти!", "@Makarenoss, не грусти!", "Если мне нагрубить то я отвечу тем же", "Hello everybody, my name is welcome.", "67", "/yikes.gif", "/billy.gif", "/shitfart.png", "/birdvoice.mp4", "/ronaldo_messi_r34.mp4", "@KENNl97 такой красивый!"]
+      responses = ["Понг", "Привет!", "Кчау", '"Программирование это не сложно, я же спрограммировал этого бота за одну неделю? Я же перепрограммировал фнаф на питон за пару месяцев?"\n ~ @tmids2', "Флаттершай милашка", "@Rikardo9696, не грусти!", "@FemBoyLoverOwO, не грусти!", "@Sharky_realalt, не грусти!", "@Lefty_1983, не грусти!", "@Floksi_uwq, не грусти!", "@Shuekwslifa, не грусти!", "@Kevin_Dont_touch_my_pizza, не грусти!", "@LOLKILOLIKIKI, не грусти!", "@Makarenoss, не грусти!", "Если мне нагрубить то я отвечу тем же", "Hello everybody, my name is welcome.", "67", "/yikes.gif", "/billy.gif", "/shitfart.png", "/birdvoice.mp4", "/ronaldo_messi_r34.gif", "@KENNl97 такой красивый!"]
    class response:
       #using the bruteforce-ey method of comparing the message with already written strings to detect slurs
       interactions = [
