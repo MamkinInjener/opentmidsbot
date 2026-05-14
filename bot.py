@@ -42,7 +42,7 @@ def exitWarning(signum, frames):
       code = int(code.read())
       sendEveryChat(strings.exited[code])
       if code==2:
-         data["updatetime"] = datetime.now()
+         data["updatetime"] = str(datetime.now())
    with open(f"{project_path}/data.json", "w") as f:
       json.dump(data, f, indent=3)
       print(data)
