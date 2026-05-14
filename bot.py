@@ -92,10 +92,14 @@ def help(message):
       bot.reply_to(message, strings.help)
 
 
-@bot.message_handler(commands=["settings"])
+@bot.message_handler(commands=["toggleThatOneGif"])
 def settings(message):
-   markup = types.InlineKeyboardMarkup()
-   
+   if message.from_user.id!=data["usernames"]["tmids2"]:
+      return
+   chat_id = message.chat.id
+   if "thatonegif" not in data["chats"][chat_id]:
+      data["chats"][chat_id]["thatonegif"] = True
+   data["chats"][chat_id]["thatonegif"] = not data["chats"][chat_id]["thatonegif"]
 
 
 @bot.message_handler(func=lambda message: message.text.lower().splitlines()[0]=="пинг")
@@ -106,12 +110,15 @@ def ping(message):
       bot.reply_to(message, response)
       return
    else:
+      if response=="/yikes.gif" and data["chats"][message.chat.id]["thatonegif"] == False:
+         #bruh i just hardcoded it
+         response = strings.ping.responses[random_message+1]
       response = Path(f"{project_path}/media/ping{response}")
    if not response.is_file():
       return
    with open(response, "rb") as media:
       if response.suffix==".gif":
-            bot.send_animation(message.chat.id, media, reply_to_message_id=message.message_id)
+         bot.send_animation(message.chat.id, media, reply_to_message_id=message.message_id)
       elif response.suffix==".mp4" or response.suffix==".mov":
          bot.send_video(message.chat.id, media, reply_to_message_id=message.message_id)
       elif response.suffix==".jpeg" or response.suffix==".jpg" or response.suffix==".png":
@@ -137,12 +144,12 @@ def dox(message):
       bio = profile["bio"]
       profile.pop("bio", None)
       friends = [bio.split()[i] for i in range(0, len(bio.split())) if bio.split()[i][0]=="@"]
+      if len(friends)!=0:
+         friends = f"{strings.dox["friends"]}" % ", ".join(friends)
    pfp = None
    if "pfp" in profile:
       pfp = profile["pfp"]
       profile.pop("pfp", None)
-   if len(friends)!=0:
-      friends = f"{strings.dox["friends"]}" % ", ".join(friends)
    profile_keys = list(profile.keys())
    for i in range(0, len(profile_keys)):
       final_message.append(strings.dox[profile_keys[i]] % profile[profile_keys[i]])
