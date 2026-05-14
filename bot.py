@@ -15,11 +15,13 @@ bot = telebot.TeleBot("8570892026:AAEWWmIjC8jPueI0QKQSUZnjUTA0bCO2Ajg")
 if Path("data.json").is_file():
    with open(f"{project_path}/data.json", "r") as f:
       data = json.load(f)
-   if type(data["chats"]) == 'list':
+   if type(data["chats"]) == list:
+      print("datachats is found as list")
       chats_dict = {}
       for i in range(0, len(data["chats"])):
          chats_dict[data["chats"][i]] = {}
       data["chats"] = chats_dict
+   print(data["chats"])
 else:
    data = {
       "chats": {},
