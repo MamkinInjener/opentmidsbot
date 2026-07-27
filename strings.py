@@ -1,9 +1,42 @@
 #content://com.android.externalstorage.documents/tree/primary%3A.Python%2Fbot::primary:.Python/bot/strings.pycontent://com.android.externalstorage.documents/tree/primary%3A.Python%2Fbot::primary:.Python/bot/strings.py
 #for all da command arguments and all da responses
+#pull requests are welcome for suggestions for ping, roleplay.actions and response.intetactions
 class strings:
-   help = "/credits - Узнать аккаунт автора и всех кто помогал\nВсех - использовать рп действия на всех в чате сразу\nПинг - используй команду и узнаешь :3\nДокс - задоксить другого участника! Не отвечайте никому и не отмечайте никого что бы сделать самодокс\n/toggleThatOneGif - отключить сами знаете какую гифку"
-   credits = "Программировал бота: @tmids2\nИдея и гиф для действия \"запечатать\": @Lefty_1983\nДобавили моего бота в свои чаты: @CMNPHO, @Makarenoss\nРади него добавил возможность отключить сами знаете какую гифку: @Rikardo9696"
-   exited = ["Бот отключается по неизвестным причинам! Возможно из за того, что автор работает над ботом. Ожидайте включения", "", "У бота появилось обновление! Бот временно отключается, ожидайте включения"]
+   class info:
+      help = r"""
+`/credits` \- узнать аккаунт автора и всех кто помогал
+`Всех` \- использовать рп действия на всех в чате сразу
+`Пинг` \- _используй команду и узнаешь :3_
+`Докс` \- задоксить другого участника\! Не отвечайте никому и не отмечайте никого что бы сделать самодокс
+`/settings` \- настройки бота\. Настройки могут менять только администрация или создатель чата\. Чтоб узнать все настройки введите команду без параметров
+      """
+      
+      credits = r"""
+Сделал вообще все что есть в боте:
+@tmids2 \(я\)
+
+Идея и гиф для действия \"запечатать\":
+@Lefty\_1983
+
+Добавили моего бота в свои чаты:
+@CMNPHO, @Makarenoss, @Rikardo9696
+
+Предлогали медиа для команды `Пинг`:
+@Balduka2, @tonnistark69, @KYKOCTb, @Melty\_Blood, @pozomi
+      """
+      
+      exited = [
+         "Бот отключается по неизвестным причинам! Возможно из за того, что автор работает над ботом. Ожидайте включения",
+         "",
+         "У бота появилось обновление! Бот временно отключается, ожидайте включения"
+         ]
+      roleplay = """
+Используйте эту команду чтобы использовать рп действие на весь чат сразу!
+Для этого вторым словом напишите ваше действие, например 'поцеловать' или 'обнять'"""
+      settings = r"""
+*_Используйте ? что бы узнать настоящее значение настройки\. Например_ `\/settings global\_messages ?`*
+`global_messages` определяет если чат будет получать глобальные сообщения например  при запуске или отключении бота\.
+И все :\/"""
    class roleplay:
       actions = {
          "commands": {
@@ -24,7 +57,22 @@ class strings:
          }
       }
    class ping:
-      responses = ["Понг", "Привет!", "Кчау", '"Программирование это не сложно, я же спрограммировал этого бота за одну неделю? Я же перепрограммировал фнаф на питон за пару месяцев?"\n ~ @tmids2', "Флаттершай милашка", "@Rikardo9696, не грусти!", "@FemBoyLoverOwO, не грусти!", "@Sharky_realalt, не грусти!", "@Lefty_1983, не грусти!", "@Floksi_uwq, не грусти!", "@Shuekwslifa, не грусти!", "@Kevin_Dont_touch_my_pizza, не грусти!", "@LOLKILOLIKIKI, не грусти!", "@Makarenoss, не грусти!", "Если мне нагрубить то я отвечу тем же", "Hello everybody, my name is welcome.", "67", "/yikes.gif", "/billy.gif", "/shitfart.png", "/birdvoice.mp4", "/ronaldo_messi_r34.gif", "@KENNl97 такой красивый!"]
+      #TODO: Load /media/ping automatically
+      responses = ["Понг", r"Привет\!", "Кчау",
+         r"Lorem ipsum dolor sit amet, consectetur adipiscing elit\. Suspendisse vehicula venenatis ex sit amet viverra\. Nunc et tortor sodales, aliquet neque eget, hendrerit ipsum\. Phasellus\.",
+         "Флаттершай милашка",
+         "Если мне нагрубить то я отвечу тем же",
+         r"Hello everybody, my name is welcome\.",
+         "67", "42", "52", "69", "1488",
+         "/yikes.gif", "/billy.gif", "/shitfart.png", "/birdvoice.mp4", "/ronaldo_messi_r34.gif", "/ic2_love.png", "/gem_alert.jpg", "/administrative_responsabilities.jpg", "/gfys.webp", "/kul.webp", "/rocket.mp4", "/gem_alert.jpg",
+         r"@Melty\_Blood супер клевый чел", r"@Melty\_Blood супер классный чел", r"@Melty\_Blood супер крутой чел", r"@Melty\_Blood физмат", r"@Melty\_Blood красавчик", r"@Melty\_Blood <3",
+         r"@KYKOCTb, не грусти\!", r"@ThePopusk\_Official, не грусти\!", "@tonnistark69 собрал реактор из металлолома", "Подписывайтесь на канал @Balduka2", "В канале @Balduka2 лучший контент",
+         r"""```python
+         def helloworld(str):
+            print\("Hello, World\!"\)
+         helloworld\("print"\)
+         ```"""
+         ]
    class response:
       #using the bruteforce-ey method of comparing the message with already written strings to detect slurs
       interactions = [
@@ -37,7 +85,7 @@ class strings:
             "anwsers": ["general", "fuckyourself", "nou"]
             },
          {
-            "trigger_words": [{"хуйло", "хуило", "пидор", "пидарас", "пдр", "пидр", "пидар", "пидрс", "пдрс", "пиздюк", "пздюк", "пздьук", "пиздьук", "хуесос", "хесос", "хуисос", "хуесосина", "сука", ""}],
+            "trigger_words": [{"хуйло", "хуило", "пидор", "пидарас", "пидорас", "пдр", "пидр", "пидар", "пидрс", "пдрс", "пиздюк", "пздюк", "пздьук", "пиздьук", "хуесос", "хесос", "хуисос", "хуесосина", "сука", "чурка", "чурк", "чрка", "хохол", "ххл", "хохл", "ххол"}],
             "anwsers": ["general", "fuckyourself", "nou"]
             },
          {
@@ -49,7 +97,7 @@ class strings:
             "anwsers": ["light"]
             },
          {
-            "trigger_words": [{"хуй", "попа", "пизда", "жопа", "пися", "пипа", "залупа", "говно", "кака", "какашки"}],
+            "trigger_words": [{"хуй", "попа", "пизда", "жопа", "пися", "пипа", "залупа", "говно", "кака", "какашки", "какиш"}],
             "anwsers": ["weirdo"]
             },
          {
@@ -62,9 +110,9 @@ class strings:
          "jerkoff": ["Бате своему подрочи", "Папе своему подрочи", "Мне подрочи"],
          "suckoff": ["Бате своему пососи", "Бате своему отсоси", "Папе своему отсоси", "Папе своему пососи", "Мне пососи", "Мне отсоси"],
          "fuckyourself": ["Пошел нахуй", "Нахуй пошел", "Нахуй иди", "Иди нахуй"],
-         "weirdo": ["Ты еблан что ли?", "Ты даун что ли?", "Ты нормальный?", "Тебя вниз головой в детстве роняли?"],
+         "weirdo": ["Ты долбаеб что ли?", "Ты еблан что ли?", "Ты даун что ли?", "Ты нормальный?", "Тебя вниз головой в детстве роняли?"],
          "light": ["Сам", "Иди в жопу", "Заткнись", "Я тебе щас дам", "Я тебе вдам щас", "Отстань, дурак", "Дебил", "Ты дебил", "Дурак"],
-         "nou": ["Сам такой", "Сам", "Нет, ты"]
+         "nou": ["Сам такой", "Сам", "Нет, ты", "Ты"]
          }
    dox = {
       "id": "Айди: %s\n",
@@ -75,8 +123,3 @@ class strings:
       "friends": "Друзья: %s\n",
       "pfp": "Фото:"
    }
-   #i dont think its right to write every string in a separate file like this, or maybe i just dont like it being so repetitive
-   #maybe i just want to come up with something clever to have small function be very reusable like i did with anwser()
-   debug = {
-      "updatetime": "Последнее обновление: %s"
-      }

@@ -1,2 +1,6 @@
 exitcode.txt
 data.json
+data.db
+api.txt
+bot.log
+__pycache__/*

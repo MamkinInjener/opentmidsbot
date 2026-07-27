@@ -1,54 +1,98 @@
 import telebot
-import json
+import sqlite3
 from datetime import datetime
 import random
+import sys
+import importlib
+import logging
 import signal
+import threading
+import queue
 from pathlib import Path
 from strings import strings #to keep just code in this file and text in a seperate one. when i decided to have a separate file for strings i didnt really understanded why i would do this tbh 
-import re
 
-#thats where i basically store all my bots files on my phone :P
-project_path = "/sdcard/.Python/bot/tmidsbot"
+project_path = Path(__file__).resolve().parent
 
-bot = telebot.TeleBot("8570892026:AAEWWmIjC8jPueI0QKQSUZnjUTA0bCO2Ajg")
+tmids_id = 6360005017
 
-if Path("data.json").is_file():
-   with open(f"{project_path}/data.json", "r") as f:
-      data = json.load(f)
-   if type(data["chats"]) == list:
-      print("datachats is found as list")
-      chats_dict = {}
-      for i in range(0, len(data["chats"])):
-         chats_dict[data["chats"][i]] = {}
-      data["chats"] = chats_dict
-   print(data["chats"])
-else:
-   data = {
-      "chats": {},
-      "users": [],
-      "usernames": {},
-      "updatetime": 0
-      }
+with open("api.txt", "r") as file:
+   text = file.read().splitlines()
+   bot = telebot.TeleBot(text[0])
 
+logger = logging.getLogger(__name__)
+console_stream = logging.StreamHandler(sys.stdout)
+logging.basicConfig(filename='bot.log', level=logging.DEBUG)
+console_stream.setLevel(logging.INFO)
+logger.addHandler(console_stream)
+
+db = sqlite3.connect(f"{project_path}/data.db", check_same_thread=False) #lets just how that check_same_thread flag wont break anything
+cursor = db.cursor()
+
+cursor.executescript("""
+CREATE TABLE IF NOT EXISTS chats (
+chat_id INTEGER PRIMARY KEY,
+user_list TEXT,
+that_one_gif BOOLEAN DEFAULT FALSE,
+global_messages BOOLEAN DEFAULT TRUE
+);
+CREATE TABLE IF NOT EXISTS users (
+user_id INTEGER PRIMARY KEY,
+username TEXT
+)""")
+#user_list in chats is unused for now
+
+class columns:
+   boolean = ["global_messages"]
+   integer = []
+   all = boolean + integer
+
+q = queue.Queue(maxsize=0)
+lock = threading.Lock()
+
+for i in range(0, len(columns.all)):
+   try:
+      cursor.execute(f"ALTER TABLE chats ADD COLUMN {columns.all[i]}")
+   except sqlite3.OperationalError:
+      pass
+
+db.commit()
+
+##############################
 
 def sendEveryChat(message):
-   chat_ids = list(data["chats"].keys())
-   for i in range(0, len(data["chats"])):
-        chat_id = chat_ids[i]
-        bot.send_message(chat_id, message)
+   logger.info(f"Ran sendEveryChat function. Sending {message}")
+   lock.acquire()
+   cursor.execute("SELECT chat_id, global_messages FROM chats WHERE global_messages = TRUE")
+   chat_ids = [row[0] for row in cursor.fetchall()]
+   lock.release()
+   for i in range(0, len(chat_ids)):
+      logging.debug(f"Iterarion: {i}, Chat ID: {chat_ids[i]}")
+      bot.send_message(chat_ids[i], message)
+
 
 def exitWarning(signum, frames):
+   logging.info("Exiting program")
+   if not Path(f"{project_path}/exitcode.txt").is_file():
+      logging.info("Didn't find exitcode.txt, creating new")
+      f = open(f"{project_path}/exitcode.txt", "w")
+      f.close()
    with open(Path(f"{project_path}/exitcode.txt"), "r") as code:
-      code = int(code.read())
-      sendEveryChat(strings.exited[code])
-      if code==2:
-         data["updatetime"] = str(datetime.now())
-   with open(f"{project_path}/data.json", "w") as f:
-      json.dump(data, f, indent=3)
-      print(data)
+      code = code.read()
+      try:
+         code = int(code)
+      except ValueError:
+         code = 0
+      logging.debug(f"Exit code: {code}")
+      sendEveryChat(strings.info.exited[code])
+   logging.info("Sending exit task to write thread")
+   q.put(False)
+   db.commit()
+   db.close()
+   logging.info("Exiting")
    exit()
-
+ 
 def getProfile(user_id):
+   logger.info("Ran getProfile function")
    user = bot.get_chat(user_id)
    username = user.username
    first_name = user.first_name
@@ -58,78 +102,186 @@ def getProfile(user_id):
    pfp = None
    if photos.total_count > 0:
       pfp = bot.download_file(bot.get_file(photos.photos[0][-1].file_id).file_path)
-   
+
    not_none = {}
-   #cant really think of a more readable or better way than just check every single one...
+   #cant really think of a better way than just check every single one...
    not_none["id"] = user_id
-   if first_name is not None:
-      not_none["first_name"] = first_name
-   if last_name is not None:
-      not_none["last_name"] = last_name
-   if username is not None:
-      not_none["username"] = username
-   if bio is not None:
-      not_none["bio"] = bio
-   if pfp is not None:
-      not_none["pfp"] = pfp
+   if first_name is not None: not_none["first_name"] = first_name
+   else: logger.debug("First name is none")
+   
+   if last_name is not None: not_none["last_name"] = last_name
+   else: logger.debug("Last name is none")
+   
+   if username is not None: not_none["username"] = username
+   else: logger.debug("Username is none")
+   
+   if bio is not None: not_none["bio"] = bio
+   else: logger.debug("Bio is none")
+   
+   if pfp is not None: not_none["pfp"] = pfp
+   else: logger.debug("Profile picture is none")
+   
    return not_none
 
+#thread for writing to the sqlite database
+def secondThread():
+   while True:
+      if q.empty(): continue
+      logger.debug("Got a task")
+      i = q.get()
+      if not i:
+         logger.info("Got an exit rask")
+         break #when the bot is supposed to end i will send False to the queue
+      logger.debug("Waiting for lock")
+      lock.acquire()
+      if len(i)>1:
+         cursor.execute(i[0], i[1])
+      else:
+         cursor.execute(i[0])
+      logger.debug("Task done")
+      q.task_done()
+      db.commit()
+      lock.release()
+      logger.debug("Released lock")
+
+
+writeThread = threading.Thread(target=secondThread)
+ 
 signal.signal(signal.SIGINT, exitWarning)
 
+##############################
 
 @bot.message_handler(commands=["start"])
 def start(message):
-    bot.reply_to(message, "Стартуем нахуй")
+   bot.reply_to(message, "Стартуем нахуй")
 
 
 @bot.message_handler(commands=["credits"])
 def tagAuthor(message):
-    bot.reply_to(message, strings.credits)
+   bot.reply_to(message, strings.info.credits, parse_mode="MarkdownV2")
 
 
 @bot.message_handler(commands=["help"])
 def help(message):
-      bot.reply_to(message, strings.help)
+   bot.reply_to(message, strings.info.help, parse_mode="MarkdownV2")
 
 
-@bot.message_handler(commands=["toggleThatOneGif"])
-def settings(message):
-   if message.from_user.id!=data["usernames"]["tmids2"]:
-      return
+@bot.message_handler(commands=["muteme"])
+def muteme(message):
+   logger.info("Ran muteme command")
    chat_id = message.chat.id
-   if "thatonegif" not in data["chats"][chat_id]:
-      data["chats"][chat_id]["thatonegif"] = True
-   data["chats"][chat_id]["thatonegif"] = not data["chats"][chat_id]["thatonegif"]
-   bot.reply_to(message, "Гифка была переключена!")
+   message_id = message.message_id
+   with open(f"{project_path}/media/muteme.webp", "rb") as sticker:
+      logger.debug("Loaded sticker")
+      bot.send_sticker(chat_id, sticker, reply_to_message_id=message_id)
+      logger.debug("Came")
+
+@bot.message_handler(commands=["updatemedia"])
+def load(message):
+   logging.info("Ran load media function")
+   if message.from_user.id!=tmids_id:
+      return
+   importlib.reload(strings)
+   #TODO: load /media. Implement after automatic media load
+
+
+@bot.message_handler(commands=["settings"])
+def settings(message):
+   logger.info("Ran settings function")
+   chat_id = message.chat.id
+   user_id = message.from_user.id
+   args = message.text.lower().split(" ")
+   role = bot.get_chat_member(chat_id, user_id).status
+   if len(args)==1:
+      bot.reply_to(message, strings.info.settings, parse_mode="MarkdownV2")
+      logger.info("Replied with settings info")
+   match role:
+      case "administrator" | "creator":
+         logger.info("High role detected. Access to settings granted")
+      case _:
+          if user_id!=tmids_id:
+             return
+   logger.info("Access to settings granted")
+   if args[1].lower() not in set(columns.all):
+      bot.reply_to(message, "Неизвестная настройка!")
+      return
+   match args[2].lower():
+      case "?":
+         lock.acquire()
+         cursor.execute(f"SELECT {args[1]} FROM chats WHERE chat_id = ?", (chat_id,))
+         value = cursor.fetchone()[0]
+         bot.reply_to(message, f"Значение настройки {args[1]} сейчас {value}")
+         lock.release()
+      case "false" | "0":
+         q.put([f"UPDATE chats SET {args[1]} = FALSE WHERE chat_id = ?", (chat_id,)])
+         bot.reply_to(message, "Настройка была отключена")
+      case "true" | "1":
+         q.put([f"UPDATE chats SET {args[1]} = TRUE WHERE chat_id = ?", (chat_id,)])
+         bot.reply_to(message, "Настройка была включена")
+      case _:
+         q.put([f"UPDATE chats SET {args[1]} = not {args[1]} WHERE chat_id = ?", (chat_id,)])
+         bot.reply_to(message, "Настройка была переключена")
+   logger.info("Setting updated")
+       
+
+@bot.message_handler(func=lambda message: message.reply_to_message and message.reply_to_message.from_user.id==bot.get_me().id)
+def anwser(message):
+   logger.info("Checking message for insults")
+   for phrase in range(0, len(strings.response.interactions)):
+      words_set = set(message.text.lower().split())
+      if len(words_set)!=len(strings.response.interactions[phrase]["trigger_words"]):
+         continue
+      for word in range(0, len(strings.response.interactions[phrase]["trigger_words"])):
+         words_set = words_set-strings.response.interactions[phrase]["trigger_words"][word]
+      if not words_set:
+         anwser_keys_array = strings.response.interactions[phrase]["anwsers"]
+         break
+      else:
+         return #so that the "anwser_keys_array not declared" errors wouldnt trash my log
+                #it worked fine before i added the early return, but now it would be cleaner for me, as the developer
+   #made a lot of variables to keep code cleaner, or else i would have to write strings.response.anwsers 10 times if not more
+   logger.debug("Starting anti-troll protocol!")
+   anwser_key = anwser_keys_array[random.randint(0, len(anwser_keys_array)-1)]
+   anwser_array = strings.response.anwsers[anwser_key]
+   anwser = anwser_array[random.randint(0, len(anwser_array)-1)]
+   logger.debug(f"""
+   User ID: {message.from_user.id},
+   Message: {message.text},
+   Response: {anwser}
+      """)
+   bot.reply_to(message, anwser)
 
 
 @bot.message_handler(func=lambda message: message.text.lower().splitlines()[0]=="пинг")
 def ping(message):
+   logger.info("Ran ping function")
+   chat_id = message.chat.id
    random_message = random.randint(0, len(strings.ping.responses)-1)
    response = strings.ping.responses[random_message]
    if response[0]!="/":
       bot.reply_to(message, response)
       return
-   else:
-      if response=="/yikes.gif" and data["chats"][message.chat.id]["thatonegif"] == False:
-         #bruh i just hardcoded it
-         response = strings.ping.responses[random_message+1]
-      response = Path(f"{project_path}/media/ping{response}")
+   response = Path(f"{project_path}/media/ping/{response}")
    if not response.is_file():
+      logger.warning(f"Non working filepath! {response}")
       return
    with open(response, "rb") as media:
-      if response.suffix==".gif":
-         bot.send_animation(message.chat.id, media, reply_to_message_id=message.message_id)
-      elif response.suffix==".mp4" or response.suffix==".mov":
-         bot.send_video(message.chat.id, media, reply_to_message_id=message.message_id)
-      elif response.suffix==".jpeg" or response.suffix==".jpg" or response.suffix==".png":
-         bot.send_photo(message.chat.id, media, reply_to_message_id=message.message_id)
-      else:
-         bot.reply_to(message, "Слушай, Тмидс, я тут наткнулся на неподдерживаемый файл, пофикси это, пж")
+      match response.suffix:
+         case ".gif":
+            bot.send_animation(chat_id, media, reply_to_message_id=message.message_id)
+         case ".mp4" | ".mov":
+           bot.send_video(chat_id, media, reply_to_message_id=message.message_id)
+         case ".jpeg" | ".jpg" | ".png":
+           bot.send_photo(chat_id, media, reply_to_message_id=message.message_id)
+         case ".webp" | ".webm":
+            bot.send_sticker(chat_id, media, reply_to_message_id=message.message_id)
+         case _:
+            logger.warning(f"Unsupported media format! {response}")
 
 
 @bot.message_handler(func=lambda message: message.text.lower().split()[0]=="докс")
 def dox(message):
+   logger.info("Ran dox function")
    final_message = []
    if len(message.text.split())==1 or message.text.split()[1][0]!="@":
       if message.reply_to_message:
@@ -138,8 +290,19 @@ def dox(message):
          profile = getProfile(message.from_user.id)
    else:
       username = message.text.split()[1][1:]
-      if username in data["usernames"]:
-         profile = getProfile(data["usernames"][username])
+      lock.acquire()
+      cursor.execute("SELECT username FROM users")
+      usernames = [row[0] for row in cursor.fetchall()]
+      lock.release()
+      if username in usernames:
+         lock.acquire()
+         cursor.execute("SELECT user_id FROM users WHERE username = ?", (username,))
+         target_id = cursor.fetchone()[0]
+         profile = getProfile(target_id)
+         lock.release()
+      else:
+         bot.reply_to(message, "Участник не найден!")
+         return
       #bot.reply_to(message, "Функция докса по юзу еще не была сделана, но скоро все будет! Попробуйте использовать эту команду в ответ кому либо")
    if "bio" in profile:
       bio = profile["bio"]
@@ -156,7 +319,7 @@ def dox(message):
       final_message.append(strings.dox[profile_keys[i]] % profile[profile_keys[i]])
    if type(friends)!=list:
       final_message.append(friends)
-   if pfp is not None:
+   if pfp is None:
       bot.send_photo(
          message.chat.id,
          pfp,
@@ -166,90 +329,60 @@ def dox(message):
          )
    else:
       bot.reply_to(message, "".join(final_message))
-
+   logging.debug("".join(final_message))
 
 @bot.message_handler(func=lambda message: message.text.lower().split()[0]=="всех")
 def roleplayAll(message):
-   username = bot.get_chat(message.from_user.id).username
-   if username is not None:
-      username = f"@{username}"
-   elif message.from_user.first_name is not None:
-      username=message.from_user.first_name
-   else:
+   logging.info("Ran chat roleplay function")
+   username = message.from_user.first_name
+   user_id = message.from_user.id
+   if username is None:
       username = "Участник"
    args = message.text.lower().split()
    if len(args)<2:
-         bot.reply_to(message, "Используйте эту команду чтобы использовать рп действие на весь чат сразу!\nДля этого вторым словом напишите ваше действие, например 'поцеловать' или 'обнять'")
-         return
+      bot.reply_to(message, strings.info.roleplay)
+      logging.info("Replied with roleplay info")
+      return
    actions = list(strings.roleplay.actions["commands"].keys())
    for i in range(0, len(actions)):
       if args[1] in strings.roleplay.actions["commands"][actions[i]]:
          act = actions[i]
          break
    responses = strings.roleplay.actions["responses"][act]
-   final_message = f"{username} {responses[random.randint(0, len(responses)-1)]}"
+   final_message = f"[{username}](tg://user?id={user_id}) {responses[random.randint(0, len(responses)-1)]}"
    path_to_gif = f"{project_path}/media/roleplay/action_{act}.mp4"
+   logging.debug(f"User ID: {user_id}\nUsername: {username}\nTarget: {message.chat.id}")
    if Path(path_to_gif).is_file():
       with open(path_to_gif, "rb") as gif:
          bot.send_animation(
             message.chat.id,
             gif,
             caption=final_message,
-            reply_to_message_id=message.message_id
+            reply_to_message_id=message.message_id,
+            parse_mode="MarkdownV2"
             )
    else:
       bot.reply_to(message, final_message)
 
 
-@bot.message_handler(func=lambda message:message.text=="Гей" and message.from_user.id)
-def debug(message):
-   final_message = []
-   if "updatetime" not in data:
-      final_message.append(strings.debug["updatetime"] % "¯\\_(ツ)_/¯")
-   else:
-      final_message.append(strings.debug["updatetime"] % data["updatetime"])
-   bot.reply_to(message, "\n".join(final_message))
-   print(data)
-   data.pop("hi", None)
-
-
 @bot.message_handler(func=lambda message: True)
 def storeChats(message):
+#   if message.from_user.id==6963949672: #айди аккаунта рикардо
+#      with open(Path(f"{project_path}/media/quit.webp"), "rb") as sticker:
+#         bot.send_sticker(message.chat.id, sticker)
+#      bot.leave_chat(message.chat.id)   
    user_id = message.from_user.id
    chat_id = message.chat.id
-   username = bot.get_chat(user_id).username
-   if chat_id not in data["chats"]:
-      data["chats"][chat_id] = {}
-   if user_id not in data["users"]:
-      data["users"].append(user_id)
-   if username not in data["usernames"] and username is not None:
-      data["usernames"][username] = user_id
-   data["usernames"].pop(None, None)
-
-
-@bot.message_handler(func=lambda message:message.reply_to_message and message.reply_to_message.from_user.id==bot.get_me().id)
-def anwser(message):
-   for phrase in range(0, len(strings.response.interactions)):
-      words_set = set(message.text.lower().split())
-      if len(words_set)!=len(strings.response.interactions[phrase]["trigger_words"]):
-         continue
-      for word in range(0, len(strings.response.interactions[phrase]["trigger_words"])):
-         words_set = words_set-strings.response.interactions[phrase]["trigger_words"][word]
-      print(words_set, phrase, word)
-      if not words_set:
-         anwser_keys_array = strings.response.interactions[phrase]["anwsers"]
-         break
-      else:
-         return #so that the "anwser_keys_array not declared" errors wouldnt trash my log
-                #it worked fine before i added the early return, but now it would be cleaner for me, as the developer
-   #made a lot of variables to keep code cleaner, or else i would have to write strings.response.anwsers 10 times if not more
-   anwser_key = anwser_keys_array[random.randint(0, len(anwser_keys_array)-1)]
-   anwser_array = strings.response.anwsers[anwser_key]
-   anwser = anwser_array[random.randint(0, len(anwser_array)-1)]
-   bot.reply_to(message, anwser)
+   username = message.from_user.username
+   q.put(["INSERT OR REPLACE INTO chats (chat_id) VALUES(?)", (chat_id,)])
+   q.put(["INSERT OR REPLACE INTO users (user_id , username) VALUES(?, ?)", (user_id, username)])
+   logger.info("Saved user data")
+   logger.debug(f"Chat ID: {chat_id}\nUser ID: {user_id}\nUsername: {profile.username}")
+   lock.release()
 
 
 if __name__=="__main__":
-    print("Бот запущен!")
+    logger.info("Bot running!")
     sendEveryChat("Бот запущен!")
+    writeThread.start()
     bot.infinity_polling()
